@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus Game Store</title>
+    <style>
+      /* Simple Game UI Styling */
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #1a1a2e;
+        color: white;
+        display: flex;
+        justify-content: center;
+        padding: 50px;
+      }
+      .shop-container {
+        background-color: #16213e;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        width: 400px;
+        text-align: center;
+      }
+      .balance-card {
+        background: #0f3460;
+        padding: 10px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid #e94560;
+      }
+      .item-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #1a1a2e;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 5px solid #e94560;
+      }
+      button {
+        background-color: #e94560;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      button:hover {
+        background-color: #ff4d6d;
+      }
+      #status-msg {
+        margin-top: 20px;
+        font-weight: bold;
+        min-height: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shop-container">
+      <h1>⚔️ Nexus Store</h1>
+
+      <div class="balance-card">
+        Gold Balance: <span id="balance">1000</span>
+      </div>
+
+      <div class="item-list">
+        <div class="item">
+          <span>Iron Sword (150g)</span>
+          <button onclick="buy('Iron Sword', 150)">Buy</button>
+        </div>
+        <div class="item">
+          <span>Magic Cloak (450g)</span>
+          <button onclick="buy('Magic Cloak', 450)">Buy</button>
+        </div>
+        <div class="item">
+          <span>Health Potion (50g)</span>
+          <button onclick="buy('Health Potion', 50)">Buy</button>
+        </div>
+      </div>
+
+      <div id="status-msg"></div>
+    </div>
+
+    <script>
+      const statusMsg = document.getElementById('status-msg');
+      const balanceDisplay = document.getElementById('balance');
+      let currentBalance = 1000;
+
+      async function buy(name, price) {
+        statusMsg.innerText = 'Processing...';
+
+        const orderData = {
+          itemName: name,
+          price: price,
+          playerId: 'player_1',
+        };
+
+        try {
+          // Talking to your NestJS Controller
+          const response = await fetch('http://localhost:3000/store/buy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData),
+          });
+
+          const data = await response.json();
+
+          if (data.status === 'Success') {
+            statusMsg.style.color = '#4ee44e';
+            statusMsg.innerText = data.message;
+
+            // Update local UI balance
+            currentBalance -= price;
+            balanceDisplay.innerText = currentBalance;
+          } else {
+            statusMsg.style.color = '#e94560';
+            statusMsg.innerText = data.message;
+          }
+        } catch (error) {
+          statusMsg.style.color = 'orange';
+          statusMsg.innerText = 'Error: Is the NestJS server running?';
+        }
+      }
+    </script>
+  </body>
+</html>
